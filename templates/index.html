@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>灵流·视频号创作者Agent - AI社媒涨粉助手</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {50:'#E8F8EE',100:'#C4F0D0',200:'#9DE8B2',300:'#52DD7E',400:'#2BD065',500:'#07C160',600:'#06AD56',700:'#059B4C',800:'#048942',900:'#037738'}
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- 导航栏 -->
+    <nav class="bg-white shadow-sm border-b border-gray-100 sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between relative">
+            <!-- 左侧：纯logo + 缩小后的文字 -->
+            <a href="/" class="flex items-center gap-2 z-10">
+                <img src="/static/logo-icon.png" alt="灵流" class="h-7 md:h-9 w-auto">
+                <span class="text-sm md:text-base font-bold bg-gradient-to-r from-green-500 to-emerald-400 bg-clip-text text-transparent">灵流·视频号创作者Agent</span>
+            </a>
+            <!-- 居中：文字.png -->
+            <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
+                <img src="/static/wenzi.png" alt="灵流" class="h-8 md:h-10 w-auto opacity-90">
+            </div>
+            <!-- 右侧：导航链接 -->
+            <div class="flex items-center gap-3 z-10">
+                <a href="/diagnose" class="text-gray-600 hover:text-primary-600 transition text-sm font-medium">内容诊断</a>
+                <a href="/ideas" class="text-gray-600 hover:text-primary-600 transition text-sm font-medium">选题生成</a>
+                <a href="/strategy" class="text-gray-600 hover:text-primary-600 transition text-sm font-medium">发布策略</a>
+                <a href="/operation" class="text-gray-600 hover:text-primary-600 transition text-sm font-medium">运营助手</a>
+                <a href="/analysis" class="text-gray-600 hover:text-primary-600 transition text-sm font-medium">数据分析</a>
+                <a href="/diagnose" class="bg-primary-600 text-white px-4 py-2 rounded-full text-sm font-medium hover:bg-primary-700 transition shadow-sm">开始使用</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero 区域 -->
+    <section class="relative overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-br from-green-50 via-white to-emerald-50"></div>
+        <div class="max-w-6xl mx-auto px-4 py-24 relative">
+            <div class="text-center max-w-3xl mx-auto">
+                <span class="inline-block bg-primary-100 text-primary-700 text-sm font-medium px-4 py-1.5 rounded-full mb-6">灵流——专为视频号创作者打造的全能助手</span>
+                <h1 class="text-5xl md:text-6xl font-bold text-gray-900 mb-6 leading-tight">
+                    用AI帮你<br>
+                    <span class="bg-gradient-to-r from-green-500 to-emerald-400 bg-clip-text text-transparent">轻松涨粉</span>
+                </h1>
+                <p class="text-xl text-gray-600 mb-10 leading-relaxed">
+                    基于微信视频号平台，AI驱动的内容方向诊断、选题建议、发布策略优化<br>
+                    帮普通KOC低成本、高效率实现账号成长
+                </p>
+                <div class="flex justify-center gap-4">
+                    <a href="/diagnose" class="bg-primary-600 text-white px-8 py-3.5 rounded-full text-lg font-medium hover:bg-primary-700 transition shadow-lg hover:shadow-xl">
+                        🚀 免费诊断我的账号
+                    </a>
+                    <a href="#how-it-works" class="border-2 border-gray-300 text-gray-700 px-8 py-3.5 rounded-full text-lg font-medium hover:border-primary-300 hover:text-primary-600 transition">
+                        了解详情 →
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 全功能闭环展示 -->
+    <section id="how-it-works" class="max-w-6xl mx-auto px-4 py-20">
+        <div class="text-center mb-16">
+            <h2 class="text-3xl font-bold text-gray-900 mb-4">涨粉全流程，AI一站搞定</h2>
+            <p class="text-gray-600 text-lg max-w-2xl mx-auto">从诊断到数据分析，AI贯穿视频号运营全链路，帮你轻松获得更多流量</p>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+            <div class="card-hover bg-white rounded-2xl p-6 border border-gray-100 shadow-sm relative">
+                <div class="absolute -top-3 -left-3 w-8 h-8 bg-primary-500 text-white rounded-full flex items-center justify-center text-sm font-bold shadow-md">1</div>
+                <div class="w-12 h-12 bg-primary-100 rounded-xl flex items-center justify-center mb-4 mt-1">
+                    <span class="text-xl">🔍</span>
+                </div>
+                <h3 class="text-base font-bold text-gray-900 mb-2">内容诊断</h3>
+                <p class="text-xs text-gray-500 leading-relaxed">分析账号定位与内容表现，找出优势与短板</p>
+                <a href="/diagnose" class="text-xs text-primary-500 font-medium mt-3 inline-block hover:underline">去诊断 →</a>
+            </div>
+            <div class="card-hover bg-white rounded-2xl p-6 border border-gray-100 shadow-sm relative">
+                <div class="absolute -top-3 -left-3 w-8 h-8 bg-primary-500 text-white rounded-full flex items-center justify-center text-sm font-bold shadow-md">2</div>
+                <div class="w-12 h-12 bg-emerald-100 rounded-xl flex items-center justify-center mb-4 mt-1">
+                    <span class="text-xl">💡</span>
+                </div>
+                <h3 class="text-base font-bold text-gray-900 mb-2">选题生成</h3>
+                <p class="text-xs text-gray-500 leading-relaxed">AI结合热门话题，自动生成高潜力选题</p>
+                <a href="/ideas" class="text-xs text-primary-500 font-medium mt-3 inline-block hover:underline">去选题 →</a>
+            </div>
+            <div class="card-hover bg-white rounded-2xl p-6 border border-gray-100 shadow-sm relative">
+                <div class="absolute -top-3 -left-3 w-8 h-8 bg-primary-500 text-white rounded-full flex items-center justify-center text-sm font-bold shadow-md">3</div>
+                <div class="w-12 h-12 bg-emerald-100 rounded-xl flex items-center justify-center mb-4 mt-1">
+                    <span class="text-xl">🎯</span>
+                </div>
+                <h3 class="text-base font-bold text-gray-900 mb-2">发布策略</h3>
+                <p class="text-xs text-gray-500 leading-relaxed">推荐最佳发布时间、标题优化与互动话术</p>
+                <a href="/strategy" class="text-xs text-primary-500 font-medium mt-3 inline-block hover:underline">去优化 →</a>
+            </div>
+            <div class="card-hover bg-white rounded-2xl p-6 border border-gray-100 shadow-sm relative">
+                <div class="absolute -top-3 -left-3 w-8 h-8 bg-primary-500 text-white rounded-full flex items-center justify-center text-sm font-bold shadow-md">4</div>
+                <div class="w-12 h-12 bg-amber-100 rounded-xl flex items-center justify-center mb-4 mt-1">
+                    <span class="text-xl">💬</span>
+                </div>
+                <h3 class="text-base font-bold text-gray-900 mb-2">运营助手</h3>
+                <p class="text-xs text-gray-500 leading-relaxed">公域互动提效 + 微信私域生态联动</p>
+                <a href="/operation" class="text-xs text-primary-500 font-medium mt-3 inline-block hover:underline">去运营 →</a>
+            </div>
+            <div class="card-hover bg-white rounded-2xl p-6 border border-gray-100 shadow-sm relative md:col-span-1 col-span-2 md:col-start-auto max-w-xs mx-auto md:max-w-none">
+                <div class="absolute -top-3 -left-3 w-8 h-8 bg-primary-500 text-white rounded-full flex items-center justify-center text-sm font-bold shadow-md">5</div>
+                <div class="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center mb-4 mt-1">
+                    <span class="text-xl">📊</span>
+                </div>
+                <h3 class="text-base font-bold text-gray-900 mb-2">数据分析</h3>
+                <p class="text-xs text-gray-500 leading-relaxed">视频数据可视化解读，给出可直接落地的改</p>
+                <a href="/analysis" class="text-xs text-primary-500 font-medium mt-3 inline-block hover:underline">去分析 →</a>
+            </div>
+        </div>
+        <div class="text-center mt-10">
+            <div class="inline-flex items-center gap-2 bg-primary-50 rounded-full px-6 py-3">
+                <span class="text-primary-600 font-medium text-sm">🎯 核心目标：诊断 → 选题 → 发布 → 运营 → 分析，闭环提升视频号流量与粉丝增长</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- 热门话题展示 -->
+    <section class="bg-gradient-to-r from-green-50 to-emerald-50 py-16">
+        <div class="max-w-6xl mx-auto px-4">
+            <div class="flex items-start justify-between mb-8">
+                <div>
+                    <h2 class="text-3xl font-bold text-gray-900 mb-2">🔥 看看热门话题</h2>
+                    <p class="text-gray-600">视频号官方实时热门话题，看看哪个适合你的账号定位</p>
+                </div>
+                <a href="/ideas" class="hidden md:inline-block bg-white text-primary-600 border-2 border-primary-200 px-5 py-2 rounded-full text-sm font-medium hover:bg-primary-50 transition">去选题页看看 →</a>
+            </div>
+            <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-3" id="homeHotTopics">
+                <div class="col-span-full text-center py-8 text-gray-400"><div class="inline-block w-6 h-6 border-2 border-gray-300 border-t-green-500 rounded-full animate-spin mr-2"></div>加载热门话题中...</div>
+            </div>
+            <div class="text-center mt-6">
+                <a href="/ideas" class="inline-block bg-primary-500 text-white px-6 py-2.5 rounded-full text-sm font-medium hover:bg-primary-600 transition shadow-sm">查看全部话题 & 生成选题 →</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 预设案例展示 -->
+    <section class="bg-white py-20 border-t border-gray-100">
+        <div class="max-w-6xl mx-auto px-4">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-gray-900 mb-4">看看AI能帮你做什么</h2>
+                <p class="text-gray-600 text-lg">点击任一案例，体验AI诊断效果</p>
+            </div>
+            <div class="grid md:grid-cols-3 gap-6">
+                <a href="/diagnose" class="card-hover bg-gradient-to-br from-green-50 to-emerald-50 rounded-2xl p-6 border border-green-100 block">
+                    <span class="demo-tag mb-3 inline-block">💪 健身塑形</span>
+                    <h4 class="font-bold text-gray-900 mb-2">@小鹿居家塑形记</h4>
+                    <p class="text-sm text-gray-600 mb-3">3.8万粉丝 · 居家轻健身博主</p>
+                    <div class="text-xs text-gray-500 space-y-1">
+                        <p>📹 床边燃脂跟练播放28.7w</p>
+                        <p>📹 假胯宽改善播放24.3w</p>
+                    </div>
+                </a>
+                <a href="/diagnose" class="card-hover bg-gradient-to-br from-orange-50 to-amber-50 rounded-2xl p-6 border border-orange-100 block">
+                    <span class="demo-tag mb-3 inline-block">🍳 美食生活</span>
+                    <h4 class="font-bold text-gray-900 mb-2">@罐头的日常小铺</h4>
+                    <p class="text-sm text-gray-600 mb-3">2.7万粉丝 · 美食探店博主</p>
+                    <div class="text-xs text-gray-500 space-y-1">
+                        <p>📹 裸辞改造治愈系厨房播放22.8w</p>
+                        <p>📹 减脂早餐合集播放19.4w</p>
+                    </div>
+                </a>
+                <a href="/diagnose" class="card-hover bg-gradient-to-br from-blue-50 to-indigo-50 rounded-2xl p-6 border border-blue-100 block">
+                    <span class="demo-tag mb-3 inline-block">🚗 汽车评测</span>
+                    <h4 class="font-bold text-gray-900 mb-2">@老徐的买车实话</h4>
+                    <p class="text-sm text-gray-600 mb-3">2.6万粉丝 · 真实评车博主</p>
+                    <div class="text-xs text-gray-500 space-y-1">
+                        <p>📹 比亚迪秦PLUS剖析播放28.5w</p>
+                        <p>📹 朗逸低价陷阱揭露播放19.8w</p>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-gray-400 py-12">
+        <div class="max-w-6xl mx-auto px-4 text-center">
+            <p class="text-lg font-bold text-white mb-2 text-center">灵流·视频号创作者Agent</p>
+            <p class="text-sm">AI视频号涨粉助手 · 腾讯PCG比赛作品</p>
+            <p class="text-xs mt-4">基于DeepSeek API · 专为微信视频号KOC设计</p>
+        </div>
+    </footer>
+<script>
+// ===== 加载首页热门话题 =====
+(function(){
+  fetch('/api/hot-topics')
+    .then(r=>r.json())
+    .then(data=>{
+      const c = document.getElementById('homeHotTopics');
+      if(data.topics && data.topics.length) {
+        const top18 = data.topics.slice(0, 18);
+        c.innerHTML = top18.map(t =>
+          `<div class="bg-white rounded-xl p-3 border border-gray-100 shadow-sm card-hover text-center">
+            <p class="text-sm font-medium text-gray-800 truncate">${t.name}</p>
+            <p class="text-xs text-gray-400 mt-0.5">${t.count}</p>
+          </div>`
+        ).join('');
+      } else {
+        c.innerHTML = '<div class="col-span-full text-center py-4 text-gray-400 text-sm">暂无话题数据</div>';
+      }
+    })
+    .catch(()=>{
+      document.getElementById('homeHotTopics').innerHTML = '<div class="col-span-full text-center py-4 text-gray-400 text-sm">加载失败</div>';
+    });
+})();
+</script>
+</body>
+</html>

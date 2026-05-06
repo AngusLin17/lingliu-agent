@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>发布策略优化 - 灵流·视频号创作者Agent</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<script>tailwind.config={theme:{extend:{colors:{primary:{50:'#E8F8EE',100:'#C4F0D0',200:'#9DE8B2',300:'#52DD7E',400:'#2BD065',500:'#07C160',600:'#06AD56',700:'#059B4C',800:'#048942',900:'#037738'}}}}}</script>
+</head>
+<body class="bg-gray-50 min-h-screen">
+<nav class="bg-white shadow-sm border-b border-gray-100 sticky top-0 z-30">
+<div class="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between">
+<a href="/" class="flex items-center gap-2"><img src="/static/logo-icon.png" alt="灵流" class="h-10 md:h-12 w-auto"><span class="text-2xl md:text-3xl font-bold bg-gradient-to-r from-green-500 to-emerald-400 bg-clip-text text-transparent">灵流·视频号创作者Agent</span></a>
+<div class="flex items-center gap-4 text-sm">
+<a href="/" class="text-gray-500 hover:text-primary-600 transition">首页</a><a href="/ideas" class="text-gray-500 hover:text-primary-600 transition">选题</a><a href="/operation" class="text-gray-500 hover:text-primary-600 transition">运营</a><a href="/analysis" class="text-gray-500 hover:text-primary-600 transition">分析</a><span class="text-gray-300">|</span><span class="text-primary-600 font-medium">发布策略</span>
+</div>
+</div>
+</nav>
+
+<div class="max-w-4xl mx-auto px-4 py-8">
+<div class="mb-6">
+<h1 class="text-3xl font-bold text-gray-900">发布策略优化</h1>
+<p class="text-gray-500 mt-1">AI推荐最佳发布时间、标题和标签策略</p>
+</div>
+
+<!-- 已选选题提醒 -->
+<div id="ideaBanner" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-4 mb-6 flex items-center justify-between">
+<div class="flex items-center gap-3">
+<span class="text-amber-600 text-lg">🎯</span>
+<div>
+<p class="text-sm font-medium text-amber-800">已从选题页带来以下选题：</p>
+<p id="selectedIdeaTitle" class="text-sm text-amber-700"></p>
+</div>
+</div>
+<button onclick="clearIdeaLink()" class="text-xs text-gray-500 hover:text-gray-700 underline">清除</button>
+</div>
+
+<!-- 表单（自动填充，可微调） -->
+<div class="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm mb-8">
+<h2 class="text-lg font-bold text-gray-900 mb-5">🎬 确认内容信息（已自动填充）</h2>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+<div class="md:col-span-2">
+<label class="block text-sm font-medium text-gray-700 mb-1">内容主题</label>
+<input id="topic" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 outline-none" placeholder="由选题页自动带入或手动填写">
+</div>
+<div>
+<label class="block text-sm font-medium text-gray-700 mb-1">内容类型</label>
+<select id="contentType" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 outline-none">
+<option value="短视频">短视频</option><option value="图文">图文</option><option value="直播预告">直播预告</option>
+</select>
+</div>
+<div>
+<label class="block text-sm font-medium text-gray-700 mb-1">内容领域</label>
+<input id="category" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 outline-none">
+</div>
+<div>
+<label class="block text-sm font-medium text-gray-700 mb-1">目标受众</label>
+<input id="audience" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 outline-none">
+</div>
+<div>
+<label class="block text-sm font-medium text-gray-700 mb-1">人设标签</label>
+<input id="tags" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 outline-none">
+</div>
+<div class="md:col-span-2">
+<label class="block text-sm font-medium text-gray-700 mb-1">历史视频表现（参考数据）</label>
+<textarea id="videoData" rows="2" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 outline-none resize-none"></textarea>
+</div>
+</div>
+<div class="flex justify-end mt-5">
+<button onclick="generateStrategy()" class="bg-primary-500 text-white px-8 py-2.5 rounded-full font-medium hover:bg-primary-600 transition shadow-sm">🎯 发布策略建议</button>
+</div>
+</div>
+
+<!-- 加载 -->
+<div id="loading" class="hidden text-center py-16">
+<div class="w-16 h-16 border-4 border-emerald-200 border-t-emerald-500 rounded-full animate-spin mx-auto mb-6"></div>
+<p class="text-lg font-medium text-gray-700">AI正在分析最佳发布策略...</p>
+</div>
+
+<!-- 结果 -->
+<div id="results" class="hidden space-y-5">
+  <div class="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm">
+    <h3 class="text-base font-bold text-gray-900 mb-4">⏰ 最佳发布时间</h3>
+    <div class="flex items-center gap-4 mb-4">
+      <div class="bg-gradient-to-br from-emerald-50 to-green-50 rounded-xl px-6 py-4 text-center border border-emerald-200 flex-1"><p class="text-xs text-emerald-600 font-medium mb-1">最佳时间</p><p id="bestTime" class="text-2xl font-bold text-emerald-700">--</p></div>
+      <div class="text-sm text-gray-500 flex-1" id="timeReason"></div>
+    </div>
+    <div id="altTimes" class="flex gap-2"></div>
+  </div>
+  <div class="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm">
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="text-base font-bold text-gray-900">✏️ 标题优化</h3>
+      <button onclick="copySection('title')" class="text-xs bg-gray-100 hover:bg-gray-200 text-gray-600 px-3 py-1.5 rounded-lg transition flex items-center gap-1">📋 一键复制</button>
+    </div>
+    <div class="bg-amber-50 rounded-xl p-4"><p class="text-xs font-medium text-amber-700 mb-2">优化建议</p><p id="optimizedTitle" class="text-lg font-bold text-amber-800"></p></div>
+    <p id="titleTip" class="text-sm text-gray-500 mt-2"></p>
+  </div>
+  <div class="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm">
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="text-base font-bold text-gray-900">🏷️ 推荐标签</h3>
+      <button onclick="copySection('tags')" class="text-xs bg-gray-100 hover:bg-gray-200 text-gray-600 px-3 py-1.5 rounded-lg transition flex items-center gap-1">📋 一键复制</button>
+    </div>
+    <div id="hashtagContainer" class="flex flex-wrap gap-2"></div>
+  </div>
+  <div class="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm">
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="text-base font-bold text-gray-900">💬 互动引导</h3>
+      <button onclick="copySection('interaction')" class="text-xs bg-gray-100 hover:bg-gray-200 text-gray-600 px-3 py-1.5 rounded-lg transition flex items-center gap-1">📋 一键复制</button>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div><h4 class="text-sm font-bold text-gray-900 mb-2">🖼️ 封面建议</h4><p id="coverTip" class="text-sm text-gray-600"></p></div>
+      <div><h4 class="text-sm font-bold text-gray-900 mb-2">📅 发布频率建议</h4><p id="freqTip" class="text-sm text-gray-600"></p></div>
+      <div class="md:col-span-2"><h4 class="text-sm font-bold text-gray-900 mb-2">💬 互动引导建议</h4><p id="interactionTip" class="text-sm text-gray-600"></p></div>
+    </div>
+  </div>
+  <div class="flex justify-center gap-4 pt-4">
+    <button onclick="resetForm()" class="border-2 border-gray-300 text-gray-600 px-6 py-3 rounded-full font-medium hover:border-primary-300 transition">🔄 重新优化</button>
+    <a href="javascript:void(0)" onclick="goToOperation()" class="bg-gradient-to-r from-primary-500 to-emerald-400 text-white px-6 py-3 rounded-full font-medium hover:from-primary-600 hover:to-emerald-500 transition shadow-sm">🚀 去运营助手 →</a>
+  </div>
+</div>
+</div>
+
+<script>
+// ===== 页面加载时从localStorage读取联动数据 =====
+(function(){
+  try {
+    const stored = localStorage.getItem('koc_link_data');
+    if(stored) {
+      const data = JSON.parse(stored);
+      const a = data.account;
+      const r = data.diagnosis;
+      const idea = data.selectedIdea;
+      
+      // 从选题页带来的数据
+      if(idea && idea.title) {
+        document.getElementById('ideaBanner').classList.remove('hidden');
+        document.getElementById('selectedIdeaTitle').textContent = `「${idea.title}」`;
+        document.getElementById('topic').value = idea.title;
+        if(idea.tags && idea.tags.length) {
+          document.getElementById('tags').value = (r && r['人设标签'] ? r['人设标签'].join('、') : '');
+        }
+      }
+      
+      // 从诊断结果获取的信息
+      if(a) {
+        document.getElementById('category').value = a.category || '';
+        document.getElementById('audience').value = (r && r['目标受众建议']) || a.audience || '';
+      }
+      if(r) {
+        if(!document.getElementById('tags').value) {
+          document.getElementById('tags').value = (r['人设标签']||[]).join('、');
+        }
+        document.getElementById('videoData').value = r['视频表现分析'] || '';
+      }
+    }
+  } catch(e) {}
+})();
+
+function clearIdeaLink() {
+  try {
+    const stored = JSON.parse(localStorage.getItem('koc_link_data')||'{}');
+    delete stored.selectedIdea;
+    localStorage.setItem('koc_link_data', JSON.stringify(stored));
+  } catch(e) {}
+  document.getElementById('ideaBanner').classList.add('hidden');
+  document.getElementById('topic').value = '';
+  showToast('已清除选题关联');
+}
+
+async function generateStrategy() {
+  const topic = document.getElementById('topic').value.trim();
+  if(!topic) { showToast('⚠️ 请填写内容主题'); return; }
+  const payload = {
+    topic: topic,
+    contentType: document.getElementById('contentType').value,
+    category: document.getElementById('category').value.trim(),
+    audience: document.getElementById('audience').value.trim(),
+    tags: document.getElementById('tags').value.trim(),
+    videoData: document.getElementById('videoData').value.trim()
+  };
+  document.getElementById('loading').classList.remove('hidden');
+  document.getElementById('results').classList.add('hidden');
+  window.scrollTo({top:0,behavior:'smooth'});
+  try {
+    const resp = await fetch('/api/strategy', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)});
+    const result = await resp.json();
+    document.getElementById('loading').classList.add('hidden');
+    renderResult(result);
+  } catch(e) {
+    document.getElementById('loading').classList.add('hidden');
+    console.error('策略请求失败:', e);
+    showToast('❌ 请求失败: ' + (e.message || e));
+  }
+}
+
+let lastStrategyResult = null;
+
+function renderResult(r) {
+  lastStrategyResult = r;
+  document.getElementById('results').classList.remove('hidden');
+  document.getElementById('bestTime').textContent = r['最佳发布时间']||'暂无';
+  document.getElementById('timeReason').textContent = r['推荐理由']||'';
+  const alt = r['备选时间']||[];
+  document.getElementById('altTimes').innerHTML = alt.length ? '<span class="text-xs text-gray-400 mr-2 self-center">备选：</span>'+alt.map(t=>`<span class="px-3 py-1 bg-gray-100 rounded-full text-xs text-gray-600">${t}</span>`).join('') : '';
+  document.getElementById('optimizedTitle').textContent = r['优化后标题']||'';
+  document.getElementById('titleTip').textContent = '技巧：'+(r['标题技巧']||'');
+  const tags = r['推荐标签']||[];
+  document.getElementById('hashtagContainer').innerHTML = tags.length ? tags.map(t=>`<span class="px-4 py-1.5 bg-primary-50 text-primary-700 rounded-full text-sm font-medium border border-primary-200">${t}</span>`).join('') : '<span class="text-gray-400 text-sm">暂无</span>';
+  document.getElementById('coverTip').textContent = r['封面建议']||'';
+  document.getElementById('freqTip').textContent = r['发布频率建议']||'';
+  document.getElementById('interactionTip').textContent = r['互动引导']||'';
+  window.scrollTo({top:document.getElementById('results').offsetTop-80,behavior:'smooth'});
+}
+
+function resetForm() { document.getElementById('results').classList.add('hidden'); window.scrollTo({top:0,behavior:'smooth'}); }
+
+function copySection(section) {
+  let text = '';
+  if(section === 'title') {
+    text = document.getElementById('optimizedTitle').textContent;
+    const tip = document.getElementById('titleTip').textContent.replace('技巧：','');
+    if(tip) text += '\n\n优化技巧：' + tip;
+  } else if(section === 'tags') {
+    const tags = document.querySelectorAll('#hashtagContainer span');
+    text = Array.from(tags).map(t => t.textContent.trim()).join(' ');
+  } else if(section === 'interaction') {
+    text = document.getElementById('interactionTip').textContent;
+  }
+  navigator.clipboard.writeText(text).then(() => showToast('✅ 已复制到剪贴板！')).catch(() => {
+    const ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); document.body.removeChild(ta);
+    showToast('✅ 已复制到剪贴板！');
+  });
+}
+
+function goToOperation() {
+  if(lastStrategyResult) {
+    try {
+      const stored = JSON.parse(localStorage.getItem('koc_link_data')||'{}');
+      stored.strategyResult = lastStrategyResult;
+      stored.strategyTopic = document.getElementById('topic').value.trim();
+      localStorage.setItem('koc_link_data', JSON.stringify(stored));
+    } catch(e) {}
+  }
+  window.location.href = '/operation';
+}
+
+function showToast(msg) {
+  const t=document.createElement('div'); t.className='toast'; t.textContent=msg;
+  document.body.appendChild(t); setTimeout(()=>t.remove(),2500);
+}
+</script>
+</body>
+</html>

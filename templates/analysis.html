@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>轻量化数据分析 - 灵流·视频号创作者Agent</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<script>tailwind.config={theme:{extend:{colors:{primary:{50:'#E8F8EE',100:'#C4F0D0',200:'#9DE8B2',300:'#52DD7E',400:'#2BD065',500:'#07C160',600:'#06AD56',700:'#059B4C',800:'#048942',900:'#037738'}}}}}</script>
+</head>
+<body class="bg-gray-50 min-h-screen">
+<nav class="bg-white shadow-sm border-b border-gray-100 sticky top-0 z-30">
+<div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
+<a href="/" class="flex items-center gap-2"><img src="/static/logo-icon.png" alt="灵流" class="h-10 md:h-12 w-auto"><span class="text-2xl md:text-3xl font-bold bg-gradient-to-r from-green-500 to-emerald-400 bg-clip-text text-transparent">灵流·视频号创作者Agent</span></a>
+<div class="flex items-center gap-4 text-sm">
+<a href="/" class="text-gray-500 hover:text-primary-600 transition">首页</a><a href="/diagnose" class="text-gray-500 hover:text-primary-600 transition">诊断</a><a href="/ideas" class="text-gray-500 hover:text-primary-600 transition">选题</a><a href="/strategy" class="text-gray-500 hover:text-primary-600 transition">策略</a><a href="/operation" class="text-gray-500 hover:text-primary-600 transition">运营</a><span class="text-primary-600 font-medium">数据分析</span>
+</div>
+</div>
+</nav>
+
+<div class="max-w-5xl mx-auto px-4 py-8">
+
+<!-- ===== Step 0: 授权提示 ===== -->
+<div id="stepAuth" class="text-center py-16">
+  <div class="max-w-md mx-auto bg-white rounded-2xl p-10 border border-gray-100 shadow-sm">
+    <div class="w-20 h-20 mx-auto mb-6 bg-gradient-to-br from-emerald-50 to-green-50 rounded-full flex items-center justify-center">
+      <span class="text-4xl">🔐</span>
+    </div>
+    <h2 class="text-xl font-bold text-gray-900 mb-3">授权视频号数据</h2>
+    <p class="text-gray-500 text-sm mb-8 leading-relaxed">
+      灵流需要获取你的视频号数据权限，以分析你已发布视频的表现。<br>
+      我们不会存储你的任何数据，分析仅供你个人参考。
+    </p>
+    <button onclick="authorize()" class="bg-primary-500 text-white px-10 py-3 rounded-full font-medium hover:bg-primary-600 transition shadow-sm text-lg">
+      ✅ 授权数据
+    </button>
+    <p class="text-xs text-gray-400 mt-4">点击即表示模拟授权流程</p>
+  </div>
+</div>
+
+<!-- ===== Step 1: 视频选择 ===== -->
+<div id="stepSelect" class="hidden">
+  <div class="mb-6">
+    <div class="flex items-center gap-3 mb-2">
+      <span class="bg-primary-100 text-primary-700 text-xs font-bold px-3 py-1 rounded-full">已授权 ✅</span>
+      <h1 class="text-2xl font-bold text-gray-900">选择你想分析的视频</h1>
+    </div>
+    <p class="text-gray-500 text-sm">以下是你近期发布的视频数据概览，选择一条进行深度分析 👇</p>
+  </div>
+
+  <!-- 视频卡片容器 -->
+  <div id="videoCards" class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-8">
+    <!-- 由JS动态渲染 -->
+  </div>
+</div>
+
+<!-- ===== Step 2: 分析中（加载） ===== -->
+<div id="stepLoading" class="hidden text-center py-20">
+  <div class="w-16 h-16 border-4 border-emerald-200 border-t-emerald-500 rounded-full animate-spin mx-auto mb-6"></div>
+  <p class="text-lg font-medium text-gray-700">AI正在分析你的视频数据...</p>
+  <p class="text-sm text-gray-400 mt-2" id="loadingVideoName"></p>
+</div>
+
+<!-- ===== Step 3: 分析结果 ===== -->
+<div id="stepResult" class="hidden">
+  <!-- 视频信息头部 -->
+  <div id="resultHeader" class="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm mb-6">
+    <div class="flex items-center justify-between">
+      <div>
+        <span id="resultEmoji" class="text-3xl"></span>
+        <h2 id="resultVideoName" class="text-xl font-bold text-gray-900 mt-2"></h2>
+        <p id="resultPositioning" class="text-sm text-gray-500 mt-1"></p>
+      </div>
+      <div class="text-right">
+        <p id="resultBlogger" class="text-sm text-gray-500"></p>
+        <span id="resultRating" class="inline-block mt-2 px-4 py-1.5 rounded-full text-sm font-bold"></span>
+      </div>
+    </div>
+    <p id="resultSummary" class="mt-4 text-base text-gray-700 bg-gray-50 rounded-xl p-4"></p>
+  </div>
+
+  <!-- 第一部分：可视化数据解读 -->
+  <div class="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm mb-6">
+    <div class="flex items-center gap-2 mb-6">
+      <span class="text-xl">📊</span>
+      <h3 class="text-lg font-bold text-gray-900">数据表现一览</h3>
+      <span class="text-xs text-gray-400 ml-auto">蓝色 = 你的数据 &nbsp;|&nbsp; 灰色 = 同赛道均值</span>
+    </div>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <!-- 留存对比雷达图 -->
+      <div class="bg-gray-50 rounded-xl p-4">
+        <p class="text-sm font-semibold text-gray-700 mb-3">🎯 用户留存对比</p>
+        <canvas id="retentionChart" height="260"></canvas>
+      </div>
+      <!-- 互动率对比柱状图 -->
+      <div class="bg-gray-50 rounded-xl p-4">
+        <p class="text-sm font-semibold text-gray-700 mb-3">💬 互动率对比</p>
+        <canvas id="interactionChart" height="260"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- 关键发现 -->
+  <div id="keyFindings" class="space-y-3 mb-6"></div>
+
+  <!-- 最大亮点 & 短板 -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+    <div id="strongestBox" class="bg-green-50 border border-green-200 rounded-2xl p-5 hidden">
+      <p class="text-sm font-bold text-green-700 mb-2">🌟 最大亮点</p>
+      <p id="strongestText" class="text-sm text-green-800"></p>
+    </div>
+    <div id="weakestBox" class="bg-amber-50 border border-amber-200 rounded-2xl p-5 hidden">
+      <p class="text-sm font-bold text-amber-700 mb-2">⚠️ 需要关注</p>
+      <p id="weakestText" class="text-sm text-amber-800"></p>
+    </div>
+  </div>
+
+  <!-- 第二部分：可落地的操作建议 -->
+  <div class="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm mb-6">
+    <div class="flex items-center gap-2 mb-6">
+      <span class="text-xl">🎯</span>
+      <h3 class="text-lg font-bold text-gray-900">直接能用的操作建议</h3>
+    </div>
+    
+    <!-- 最需要改善的一点 -->
+    <div id="topPriority" class="hidden bg-gradient-to-r from-red-50 to-orange-50 rounded-xl p-5 mb-5 border border-red-100">
+      <div class="flex items-center gap-2 mb-3">
+        <span class="text-lg">🔥</span>
+        <p class="font-bold text-gray-900" id="priorityTitle"></p>
+      </div>
+      <p class="text-sm text-gray-600 mb-3" id="priorityWhy"></p>
+      <div class="bg-white/80 rounded-lg p-4">
+        <p class="text-xs font-medium text-gray-500 mb-2">👆 具体操作步骤：</p>
+        <p id="priorityHow" class="text-sm text-gray-800 leading-relaxed"></p>
+      </div>
+    </div>
+
+    <!-- 快速见效小技巧 -->
+    <div id="quickWins" class="mb-5 hidden">
+      <p class="text-sm font-bold text-gray-700 mb-3">⚡ 快速见效小技巧</p>
+      <div id="quickWinsContainer" class="space-y-3"></div>
+    </div>
+
+    <!-- 下一条视频改进点 -->
+    <div id="nextVideoTips" class="hidden">
+      <p class="text-sm font-bold text-gray-700 mb-3">📝 下一条视频可以这样改进</p>
+      <div id="nextTipsContainer" class="space-y-2"></div>
+    </div>
+  </div>
+
+  <!-- 底部操作 -->
+  <div class="flex justify-center gap-4 pb-8">
+    <button onclick="backToSelect()" class="border-2 border-gray-300 text-gray-600 px-6 py-3 rounded-full font-medium hover:border-primary-300 transition">🔄 分析其他视频</button>
+    <a href="/operation" class="bg-primary-500 text-white px-6 py-3 rounded-full font-medium hover:bg-primary-600 transition shadow-sm">🚀 去运营助手</a>
+  </div>
+</div>
+
+</div><!-- /.max-w-5xl -->
+
+<script>
+// ===== 状态 =====
+let videosData = [];
+let analysisChart = null;
+let myCharts = { retention: null, interaction: null };
+
+// ===== 授权流程 =====
+function authorize() {
+  document.getElementById('stepAuth').classList.add('hidden');
+  document.getElementById('stepSelect').classList.remove('hidden');
+  loadVideoCards();
+  showToast('✅ 数据授权成功！');
+}
+
+function loadVideoCards() {
+  const container = document.getElementById('videoCards');
+  container.innerHTML = '<div class="col-span-3 text-center py-10 text-gray-400">加载中...</div>';
+  fetch('/api/video-data').then(r=>r.json()).then(data=>{
+    videosData = data.videos || [];
+    renderVideoCards();
+  }).catch(e=>{
+    container.innerHTML = '<div class="col-span-3 text-center py-10 text-red-500">加载失败，请刷新重试</div>';
+  });
+}
+
+function renderVideoCards() {
+  const container = document.getElementById('videoCards');
+  container.innerHTML = videosData.map(v => {
+    const colorMap = {emerald:'emerald',amber:'amber',blue:'blue'};
+    const c = v.color || 'primary';
+    return `
+    <div onclick="selectVideo(${v.id})" class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden cursor-pointer hover:shadow-md hover:border-primary-200 transition-all group">
+      <div class="h-2 bg-${c}-400"></div>
+      <div class="p-5">
+        <div class="flex items-center gap-2 mb-3">
+          <span class="text-2xl">${v.emoji}</span>
+          <div>
+            <p class="font-bold text-gray-900 text-sm leading-tight">${v.name}</p>
+            <p class="text-xs text-gray-400">@${v.博主}</p>
+          </div>
+        </div>
+        <p class="text-xs text-${c}-600 bg-${c}-50 rounded-full px-3 py-1 inline-block mb-3">${v.positioning}</p>
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <div class="bg-gray-50 rounded-lg p-2 text-center">
+            <p class="text-gray-400">粉丝</p>
+            <p class="font-bold text-gray-800">${v.粉丝}</p>
+          </div>
+          <div class="bg-gray-50 rounded-lg p-2 text-center">
+            <p class="text-gray-400">播放</p>
+            <p class="font-bold text-gray-800">${v.views}</p>
+          </div>
+          <div class="bg-gray-50 rounded-lg p-2 text-center">
+            <p class="text-gray-400">完播率</p>
+            <p class="font-bold text-gray-800">${v.completionRate || '-'}</p>
+          </div>
+          <div class="bg-gray-50 rounded-lg p-2 text-center">
+            <p class="text-gray-400">互动</p>
+            <p class="font-bold text-gray-800">${v.likes ? v.likes.split('/')[1] || v.likes : '-'}</p>
+          </div>
+        </div>
+        <div class="mt-3 text-center">
+          <span class="text-xs text-primary-500 font-medium group-hover:underline">点击分析此视频 →</span>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ===== 选择视频开始分析 =====
+let selectedVideoId = null;
+
+function selectVideo(videoId) {
+  selectedVideoId = videoId;
+  // 显示加载
+  document.getElementById('stepSelect').classList.add('hidden');
+  document.getElementById('stepLoading').classList.remove('hidden');
+  
+  const v = videosData.find(x => x.id === videoId);
+  document.getElementById('loadingVideoName').textContent = v ? `正在分析：${v.name}` : '';
+  
+  startAnalysis(videoId);
+}
+
+async function startAnalysis(videoId) {
+  try {
+    const resp = await fetch('/api/analyze', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ videoId })
+    });
+    const result = await resp.json();
+    document.getElementById('stepLoading').classList.add('hidden');
+    
+    if (result.error) {
+      showToast('❌ ' + result.error);
+      document.getElementById('stepSelect').classList.remove('hidden');
+      return;
+    }
+    
+    showResult(result, videoId);
+  } catch(e) {
+    document.getElementById('stepLoading').classList.add('hidden');
+    showToast('❌ 分析请求失败: ' + (e.message || e));
+    document.getElementById('stepSelect').classList.remove('hidden');
+  }
+}
+
+// ===== 展示结果 =====
+function showResult(r, videoId) {
+  const v = videosData.find(x => x.id === videoId);
+  document.getElementById('stepResult').classList.remove('hidden');
+  
+  // 头部信息
+  if (v) {
+    document.getElementById('resultEmoji').textContent = v.emoji || '📹';
+    document.getElementById('resultVideoName').textContent = r.videoName || v.name;
+    document.getElementById('resultPositioning').textContent = r.videoPositioning || v.positioning;
+    document.getElementById('resultBlogger').textContent = `博主：@${v.博主}（${v.粉丝}粉丝）`;
+  }
+  
+  // 综合评级
+  const rating = r.overallRating || '良';
+  const ratingMap = {'优':['bg-green-100 text-green-700','🌟 表现优秀'],'良':['bg-blue-100 text-blue-700','👍 表现良好'],'中':['bg-amber-100 text-amber-700','📊 中等水平'],'待提升':['bg-red-100 text-red-700','💪 有待提升']};
+  const [rCls, rLabel] = ratingMap[rating] || ratingMap['良'];
+  document.getElementById('resultRating').className = `inline-block mt-2 px-4 py-1.5 rounded-full text-sm font-bold ${rCls}`;
+  document.getElementById('resultRating').textContent = `${rating} · ${rLabel}`;
+  
+  // 总结
+  document.getElementById('resultSummary').textContent = r.dataInsights?.summary || '';
+  
+  // 绘制图表
+  drawCharts(r);
+  
+  // 关键发现
+  renderKeyFindings(r);
+  
+  // 亮点/短板
+  const di = r.dataInsights || {};
+  if (di.strongestPoint) {
+    document.getElementById('strongestBox').classList.remove('hidden');
+    document.getElementById('strongestText').textContent = di.strongestPoint;
+  }
+  if (di.weakestPoint) {
+    document.getElementById('weakestBox').classList.remove('hidden');
+    document.getElementById('weakestText').textContent = di.weakestPoint;
+  }
+  
+  // 操作建议
+  renderAdvice(r);
+  
+  window.scrollTo({top: document.getElementById('stepResult').offsetTop - 80, behavior: 'smooth'});
+}
+
+// ===== 图表绘制 =====
+function drawCharts(r) {
+  const vs = r.visualSuggestions;
+  if (!vs) return;
+  
+  // 修复：使用 r.keyFindings 或 r.dataInsights 来获取关键指标
+  const keyFindings = r.dataInsights?.keyFindings || [];
+  
+  // 1. 留存雷达图 — 用 retention metrics
+  const retentionLabels = ['3秒留存', '50%留存', '75%留存', '完播率'];
+  const retentionVideo = [];
+  const retentionBench = [];
+  
+  for (const label of retentionLabels) {
+    const f = keyFindings.find(k => k.metric.includes(label) || k.metric.includes('3 秒') || k.metric.includes('50%') || k.metric.includes('75%') || k.metric.includes('完播'));
+    if (f) {
+      const v = parseFloat(f.value) || 0;
+      const b = parseFloat(f.benchmark) || 0;
+      retentionVideo.push(v);
+      retentionBench.push(b || v * 0.7);
+    } else {
+      retentionVideo.push(0);
+      retentionBench.push(0);
+    }
+  }
+  
+  if (myCharts.retention) myCharts.retention.destroy();
+  const ctx1 = document.getElementById('retentionChart').getContext('2d');
+  myCharts.retention = new Chart(ctx1, {
+    type: 'radar',
+    data: {
+      labels: retentionLabels,
+      datasets: [
+        {
+          label: '你的视频',
+          data: retentionVideo,
+          backgroundColor: 'rgba(7,193,96,0.15)',
+          borderColor: '#07C160',
+          borderWidth: 2,
+          pointBackgroundColor: '#07C160',
+          pointRadius: 4
+        },
+        {
+          label: '同赛道均值',
+          data: retentionBench,
+          backgroundColor: 'rgba(156,163,175,0.1)',
+          borderColor: '#9CA3AF',
+          borderWidth: 2,
+          borderDash: [5,5],
+          pointBackgroundColor: '#9CA3AF',
+          pointRadius: 3
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: true,
+      plugins: { legend: { position: 'bottom', labels: { font: { size: 11 }, boxWidth: 12, padding: 12 } } },
+      scales: {
+        r: {
+          beginAtZero: true,
+          max: 100,
+          ticks: { font: { size: 10 }, stepSize: 20, backdropColor: 'transparent' },
+          grid: { color: 'rgba(0,0,0,0.06)' },
+          pointLabels: { font: { size: 11 } }
+        }
+      }
+    }
+  });
+  
+  // 2. 互动率柱状图
+  const interactLabels = ['点赞率', '评论率', '转发率', '在看率'];
+  const interactVideo = [];
+  const interactBench = [];
+  
+  for (const label of interactLabels) {
+    const f = keyFindings.find(k => k.metric.includes(label) || k.metric.includes('点赞') || k.metric.includes('评论') || k.metric.includes('转发') || k.metric.includes('在看'));
+    if (f) {
+      const v = parseFloat(f.value) || 0;
+      const b = parseFloat(f.benchmark) || 0;
+      interactVideo.push(v);
+      interactBench.push(b || v * 0.6);
+    } else {
+      interactVideo.push(0);
+      interactBench.push(0);
+    }
+  }
+  
+  if (myCharts.interaction) myCharts.interaction.destroy();
+  const ctx2 = document.getElementById('interactionChart').getContext('2d');
+  myCharts.interaction = new Chart(ctx2, {
+    type: 'bar',
+    data: {
+      labels: interactLabels,
+      datasets: [
+        {
+          label: '你的视频',
+          data: interactVideo,
+          backgroundColor: '#07C160',
+          borderRadius: 4,
+          barPercentage: 0.6
+        },
+        {
+          label: '同赛道均值',
+          data: interactBench,
+          backgroundColor: '#D1D5DB',
+          borderRadius: 4,
+          barPercentage: 0.6
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: true,
+      plugins: { legend: { position: 'bottom', labels: { font: { size: 11 }, boxWidth: 12, padding: 12 } } },
+      scales: {
+        y: { beginAtZero: true, ticks: { font: { size: 10 }, callback: v => v + '%' } },
+        x: { ticks: { font: { size: 10 } } }
+      }
+    }
+  });
+}
+
+// ===== 关键发现渲染 =====
+function renderKeyFindings(r) {
+  const findings = r.dataInsights?.keyFindings || [];
+  const container = document.getElementById('keyFindings');
+  
+  if (!findings.length) {
+    container.innerHTML = '';
+    return;
+  }
+  
+  container.innerHTML = '<p class="text-sm font-bold text-gray-700 mb-3">🔍 关键数据解读</p>';
+  
+  findings.slice(0, 5).forEach(f => {
+    const colorMap = {'优秀':'green','良好':'blue','正常':'gray','偏低':'amber','偏低需改善':'red'};
+    const c = colorMap[f.status] || 'gray';
+    const borderMap = {'优秀':'border-green-200 bg-green-50','良好':'border-blue-200 bg-blue-50','正常':'border-gray-200 bg-gray-50','偏低':'border-amber-200 bg-amber-50','偏低需改善':'border-red-200 bg-red-50'};
+    const bCls = borderMap[f.status] || 'border-gray-100 bg-white';
+    
+    container.innerHTML += `
+    <div class="${bCls} rounded-xl p-4 border">
+      <div class="flex items-start gap-3">
+        <span class="text-lg mt-0.5">${f.emoji || '📊'}</span>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center gap-2 mb-1">
+            <span class="font-semibold text-gray-900 text-sm">${f.metric}</span>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-${c}-100 text-${c}-700 font-medium">${f.status}</span>
+          </div>
+          <p class="text-xs text-gray-500 mb-1">你的数据：${f.value} | 同赛道均值：${f.benchmark || '-'}</p>
+          <p class="text-sm text-gray-700">${f.plainExplanation || ''}</p>
+        </div>
+      </div>
+    </div>`;
+  });
+}
+
+// ===== 操作建议渲染 =====
+function renderAdvice(r) {
+  const adv = r.actionableAdvice || {};
+  
+  // 最需要改善的一点
+  if (adv.topPriority) {
+    document.getElementById('topPriority').classList.remove('hidden');
+    document.getElementById('priorityTitle').textContent = adv.topPriority.title || '';
+    document.getElementById('priorityWhy').textContent = '为什么：' + (adv.topPriority.why || '');
+    document.getElementById('priorityHow').innerHTML = (adv.topPriority.howToFix || '').replace(/\n/g, '<br>');
+  }
+  
+  // 快速见效小技巧
+  if (adv.quickWins && adv.quickWins.length) {
+    document.getElementById('quickWins').classList.remove('hidden');
+    const container = document.getElementById('quickWinsContainer');
+    container.innerHTML = adv.quickWins.map((w, i) => `
+    <div class="bg-blue-50 border border-blue-100 rounded-xl p-4">
+      <div class="flex items-start gap-3">
+        <span class="text-lg">${i+1}.</span>
+        <div>
+          <p class="font-semibold text-gray-900 text-sm">${w.title || ''}</p>
+          <p class="text-sm text-gray-600 mt-1">${w.detail || ''}</p>
+        </div>
+      </div>
+    </div>`).join('');
+  }
+  
+  // 下一条视频改进点
+  if (adv.nextVideoTips && adv.nextVideoTips.length) {
+    document.getElementById('nextVideoTips').classList.remove('hidden');
+    const container = document.getElementById('nextTipsContainer');
+    container.innerHTML = adv.nextVideoTips.map(t => `
+    <div class="flex items-start gap-2 text-sm">
+      <span class="text-primary-500 mt-1">✅</span>
+      <span class="text-gray-700">${t}</span>
+    </div>`).join('');
+  }
+}
+
+function backToSelect() {
+  document.getElementById('stepResult').classList.add('hidden');
+  document.getElementById('stepSelect').classList.remove('hidden');
+  // 销毁图表
+  if (myCharts.retention) { myCharts.retention.destroy(); myCharts.retention = null; }
+  if (myCharts.interaction) { myCharts.interaction.destroy(); myCharts.interaction = null; }
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function showToast(msg) {
+  const t=document.createElement('div'); t.className='toast'; t.textContent=msg;
+  document.body.appendChild(t); setTimeout(()=>t.remove(),2500);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>内容方向诊断 - 灵流·视频号创作者Agent</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<script>tailwind.config={theme:{extend:{colors:{primary:{50:'#E8F8EE',100:'#C4F0D0',200:'#9DE8B2',300:'#52DD7E',400:'#2BD065',500:'#07C160',600:'#06AD56',700:'#059B4C',800:'#048942',900:'#037738'}}}}}</script>
+</head>
+<body class="bg-gray-50 min-h-screen">
+<nav class="bg-white shadow-sm border-b border-gray-100 sticky top-0 z-30">
+<div class="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between">
+<a href="/" class="flex items-center gap-2">
+<img src="/static/logo-icon.png" alt="灵流" class="h-10 md:h-12 w-auto"><span class="text-2xl md:text-3xl font-bold bg-gradient-to-r from-green-500 to-emerald-400 bg-clip-text text-transparent">灵流·视频号创作者Agent</span>
+</a>
+            <div class="flex items-center gap-4 text-sm">
+                <a href="/" class="text-gray-500 hover:text-primary-600 transition">首页</a>
+                <a href="/ideas" class="text-gray-500 hover:text-primary-600 transition">选题</a>
+                <a href="/strategy" class="text-gray-500 hover:text-primary-600 transition">策略</a>
+                <a href="/operation" class="text-gray-500 hover:text-primary-600 transition">运营</a>
+                <a href="/analysis" class="text-gray-500 hover:text-primary-600 transition">分析</a>
+                <span class="text-gray-300">|</span>
+                <span class="text-primary-600 font-medium">内容诊断</span>
+            </div>
+</div>
+</nav>
+
+<div class="max-w-4xl mx-auto px-4 py-8">
+<div class="mb-8">
+<h1 class="text-3xl font-bold text-gray-900">内容方向诊断</h1>
+<p class="text-gray-500 mt-1">选择一种方式，AI帮你找到最佳内容定位</p>
+</div>
+
+<!-- ===== 双入口卡片 ===== -->
+<div class="grid md:grid-cols-2 gap-6 mb-8" id="entryCards">
+  <!-- 入口1: 一键诊断 -->
+  <div onclick="showAuthFlow()" class="card-hover bg-white rounded-2xl p-8 border-2 border-primary-200 shadow-sm cursor-pointer text-center">
+    <div class="w-20 h-20 bg-primary-100 rounded-full flex items-center justify-center mx-auto mb-5">
+      <span class="text-4xl">⚡</span>
+    </div>
+    <h3 class="text-xl font-bold text-gray-900 mb-2">一键诊断账号</h3>
+    <p class="text-gray-500 text-sm leading-relaxed mb-4">授权后，AI自动抓取视频号数据<br>智能分析你的内容定位</p>
+    <span class="inline-block bg-primary-500 text-white px-6 py-2.5 rounded-full text-sm font-medium">开始诊断 →</span>
+    <p class="text-xs text-gray-400 mt-4">需接入视频号官方API · 概念演示</p>
+  </div>
+
+  <!-- 入口2: 看看别人的 -->
+  <div onclick="showPresetBloggers()" class="card-hover bg-white rounded-2xl p-8 border-2 border-amber-200 shadow-sm cursor-pointer text-center">
+    <div class="w-20 h-20 bg-amber-100 rounded-full flex items-center justify-center mx-auto mb-5">
+      <span class="text-4xl">👀</span>
+    </div>
+    <h3 class="text-xl font-bold text-gray-900 mb-2">看看别人的账号</h3>
+    <p class="text-gray-500 text-sm leading-relaxed mb-4">无需授权，直接体验AI诊断效果<br>3位真实博主案例供参考</p>
+    <span class="inline-block bg-amber-500 text-white px-6 py-2.5 rounded-full text-sm font-medium">查看案例 →</span>
+  </div>
+</div>
+
+<!-- ===== 授权流程概念演示 ===== -->
+<div id="authFlow" class="hidden">
+  <button onclick="backToEntries()" class="text-gray-500 hover:text-gray-700 text-sm mb-4">← 返回选择</button>
+  <div class="bg-white rounded-2xl p-8 border border-gray-100 shadow-sm">
+    <div class="text-center mb-8">
+      <div class="w-16 h-16 bg-primary-100 rounded-full flex items-center justify-center mx-auto mb-4">
+        <span class="text-3xl">🔗</span>
+      </div>
+      <h3 class="text-xl font-bold text-gray-900 mb-2">一键诊断 · 授权流程</h3>
+      <p class="text-gray-500 text-sm">接入视频号开放平台后，用户授权即可自动获取数据</p>
+    </div>
+
+    <div class="flow-steps space-y-6 max-w-lg mx-auto">
+      <div class="flex items-start gap-4">
+        <span class="w-8 h-8 rounded-full bg-primary-500 text-white flex items-center justify-center text-sm font-bold flex-shrink-0">1</span>
+        <div class="flex-1 pt-1">
+          <p class="font-medium text-gray-900">点击"授权"按钮</p>
+          <p class="text-sm text-gray-500">跳转微信视频号授权页面</p>
+        </div>
+      </div>
+      <div class="flex items-start gap-4">
+        <span class="w-8 h-8 rounded-full bg-primary-500 text-white flex items-center justify-center text-sm font-bold flex-shrink-0">2</span>
+        <div class="flex-1 pt-1">
+          <p class="font-medium text-gray-900">用户确认授权</p>
+          <p class="text-sm text-gray-500">同意获取账号信息、视频数据、互动数据</p>
+        </div>
+      </div>
+      <div class="flex items-start gap-4">
+        <span class="w-8 h-8 rounded-full bg-primary-500 text-white flex items-center justify-center text-sm font-bold flex-shrink-0">3</span>
+        <div class="flex-1 pt-1">
+          <p class="font-medium text-gray-900">AI自动诊断</p>
+          <p class="text-sm text-gray-500">系统获取数据后，AI自动生成内容定位报告</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex justify-center mt-8">
+      <button onclick="showMockAuth()" class="bg-primary-500 text-white px-8 py-3 rounded-full font-medium hover:bg-primary-600 transition shadow-sm">模拟授权（概念演示）</button>
+    </div>
+    <p class="text-center text-xs text-gray-400 mt-3">* 此功能需接入视频号官方开放平台API，当前为概念设计展示</p>
+  </div>
+</div>
+
+<!-- ===== 模拟授权确认页 ===== -->
+<div id="mockAuth" class="hidden">
+  <button onclick="showAuthFlow()" class="text-gray-500 hover:text-gray-700 text-sm mb-4">← 返回</button>
+  <div class="bg-white rounded-2xl p-8 border border-gray-100 shadow-sm text-center">
+    <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-5">
+      <span class="text-4xl">✅</span>
+    </div>
+    <h3 class="text-xl font-bold text-gray-900 mb-2">授权确认</h3>
+    <p class="text-gray-500 text-sm mb-6">模拟视频号授权页面</p>
+    <div class="bg-gray-50 rounded-xl p-6 text-left max-w-sm mx-auto mb-6">
+      <p class="text-sm font-medium text-gray-900 mb-3">「灵流·视频号创作者Agent」将获得：</p>
+      <ul class="text-sm text-gray-600 space-y-2">
+        <li class="flex items-center gap-2">✓ 查看你的账号基础信息</li>
+        <li class="flex items-center gap-2">✓ 查看你的视频列表和数据</li>
+        <li class="flex items-center gap-2">✓ 查看你的互动数据</li>
+      </ul>
+    </div>
+    <div class="flex justify-center gap-4">
+      <button onclick="backToEntries()" class="border-2 border-gray-300 text-gray-600 px-6 py-2.5 rounded-full text-sm font-medium">取消</button>
+      <button onclick="showPresetBloggers()" class="bg-primary-500 text-white px-6 py-2.5 rounded-full text-sm font-medium hover:bg-primary-600 transition shadow-sm">确认授权（演示）→</button>
+    </div>
+    <p class="text-xs text-gray-400 mt-3">* 当前为概念演示，数据打通后可直接获取真实数据</p>
+  </div>
+</div>
+
+<!-- ===== 预设博主选择 ===== -->
+<div id="presetBloggers" class="hidden">
+  <button onclick="backToEntries()" class="text-gray-500 hover:text-gray-700 text-sm mb-4">← 返回选择</button>
+  <div class="mb-6">
+    <h3 class="text-lg font-bold text-gray-900">选择一位博主查看诊断</h3>
+    <p class="text-sm text-gray-500">点击任一博主，AI基于真实数据进行分析</p>
+  </div>
+  <div class="grid md:grid-cols-3 gap-4" id="bloggerCards"></div>
+</div>
+
+<!-- ===== 加载状态 ===== -->
+<div id="loading" class="hidden text-center py-20">
+  <div class="w-16 h-16 border-4 border-primary-200 border-t-primary-500 rounded-full animate-spin mx-auto mb-6"></div>
+  <p class="text-lg font-medium text-gray-700" id="loadingText">AI正在分析博主数据...</p>
+  <p class="text-sm text-gray-400 mt-2" id="loadingSub">基于播放量TOP5视频和高赞评论进行深度诊断</p>
+</div>
+
+<!-- ===== 诊断结果 ===== -->
+<div id="resultArea" class="hidden">
+  <div class="flex items-center justify-between mb-4">
+    <button onclick="backToPreset()" class="text-gray-500 hover:text-gray-700 text-sm">← 换一个博主看看</button>
+    <span id="resultBloggerName" class="text-sm text-gray-400 bg-gray-100 px-3 py-1 rounded-full"></span>
+  </div>
+
+  <div id="resultSummary" class="bg-white rounded-2xl p-8 border border-gray-100 shadow-sm mb-5">
+    <div class="flex items-start justify-between">
+      <div>
+        <h2 class="text-xl font-bold text-gray-900">诊断报告</h2>
+        <p id="resultSummaryText" class="text-gray-500 mt-1"></p>
+      </div>
+      <div class="text-center">
+        <div id="scoreCircle" class="w-24 h-24 rounded-full flex items-center justify-center text-white text-3xl font-bold">--</div>
+        <p class="text-xs text-gray-400 mt-1">定位评分</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="resultPersona" class="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm mb-5 hidden">
+    <h3 class="text-base font-bold text-gray-900 mb-3">🏷️ 人设标签</h3>
+    <div id="tagContainer" class="flex flex-wrap gap-2"></div>
+  </div>
+
+  <div id="resultDetails" class="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm mb-5 hidden">
+    <h3 class="text-base font-bold text-gray-900 mb-4">📊 详细分析</h3>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="bg-green-50 rounded-xl p-4">
+        <h4 class="text-sm font-bold text-green-800 mb-2">✅ 优势</h4>
+        <ul id="strengthsList" class="text-sm text-green-700 space-y-1.5"></ul>
+      </div>
+      <div class="bg-red-50 rounded-xl p-4">
+        <h4 class="text-sm font-bold text-red-800 mb-2">⚠️ 待改进</h4>
+        <ul id="weaknessesList" class="text-sm text-red-700 space-y-1.5"></ul>
+      </div>
+    </div>
+  </div>
+
+  <div id="resultDeep" class="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm mb-5 hidden">
+    <div class="space-y-4">
+      <div>
+        <h4 class="text-sm font-bold text-gray-900 mb-1">📹 视频表现分析</h4>
+        <p id="videoAnalysis" class="text-sm text-gray-700 leading-relaxed"></p>
+      </div>
+      <div>
+        <h4 class="text-sm font-bold text-gray-900 mb-1">💬 评论区洞察</h4>
+        <p id="commentInsight" class="text-sm text-gray-700 leading-relaxed"></p>
+      </div>
+      <div>
+        <h4 class="text-sm font-bold text-gray-900 mb-1">🎯 差异化方向</h4>
+        <p id="diffDirection" class="text-sm text-gray-700 leading-relaxed"></p>
+      </div>
+      <div>
+        <h4 class="text-sm font-bold text-gray-900 mb-1">🏆 核心建议</h4>
+        <p id="coreSuggestion" class="text-sm text-primary-700 bg-primary-50 rounded-lg p-3 leading-relaxed"></p>
+      </div>
+      <div>
+        <h4 class="text-sm font-bold text-gray-900 mb-1">📍 建议定位</h4>
+        <p id="suggestedPositioning" class="text-sm text-gray-700"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 操作按钮：数据联动 -->
+  <div id="resultActions" class="flex justify-center gap-4 mb-8 hidden">
+    <a id="btnGoIdeas" class="bg-primary-500 text-white px-6 py-3 rounded-full font-medium hover:bg-primary-600 transition shadow-sm cursor-pointer">💡 基于此诊断生成选题</a>
+    <button onclick="resetView()" class="border-2 border-gray-300 text-gray-600 px-6 py-3 rounded-full font-medium hover:border-primary-300 transition">🔄 换一个博主</button>
+  </div>
+
+  <!-- debug -->
+  <div id="resultRaw" class="hidden mt-4">
+    <details>
+      <summary class="text-xs text-gray-400 cursor-pointer hover:text-gray-600">查看原始返回数据</summary>
+      <pre id="rawData" class="mt-2 bg-gray-100 p-4 rounded-lg text-xs overflow-x-auto"></pre>
+    </details>
+  </div>
+</div>
+</div>
+
+<script>
+// ===== 三位博主完整数据 =====
+const BLOGGERS = [
+  {
+    id: 'xiaolu',
+    emoji: '💪',
+    name: '小鹿居家塑形记',
+    tag: '健身塑形',
+    shortDesc: '3.8万粉 · 居家轻健身博主',
+    account: {
+      accountName: '小鹿居家塑形记',
+      followers: '38000',
+      bio: '女性居家轻健身｜每天15min，不跑不跳瘦全身。减脂餐实测｜已带1000+姐妹掉秤成功。私信"计划"领【7天新手燃脂计划表】',
+      totalLikes: '614000',
+      totalFavorites: '98000',
+      category: '健身塑形',
+      audience: '25-40岁女性，想要居家瘦身塑形',
+      strengths: '女性居家健身经验丰富，擅长设计低门槛跟练内容',
+      videos: [
+        {title:'早起8分钟！床边就能做的全身燃脂（无跳跃无器械）',description:'起床困难户的福音！不跑不跳不吵楼下，做完一整天元气满满。记得叫上闺蜜一起打卡～',views:'287000',likes:'18000',comments:'653',contentSummary:'床边8分钟无跳跃全身燃脂跟练',topComments:[{user:'@用户_A',text:'做了三天，腰肉眼可见紧了！！室友说我起床变麻利了哈哈',likes:'412'},{user:'@用户_B',text:'本懒人终于有能坚持的运动了，不换衣服也能做，爱了爱了',likes:'287'},{user:'@用户_C',text:'经期第4天做的，强度刚好，微微出汗很舒服～',likes:'203'}]},
+        {title:'假胯宽毁所有！10分钟改善动作，穿裤子好看了',description:'很多女生不是腿短，是假胯宽显腿短！这5个动作每天睡前做，亲测裤码小一码。',views:'243000',likes:'15000',comments:'582',contentSummary:'睡前10分钟改善假胯宽，显腿长',topComments:[{user:'@用户_D',text:'练了两周，原来64cm的胯现在61！！！数据说话太牛了',likes:'498'},{user:'@用户_E',text:'梨形身材狠狠共情，以前不敢穿紧身牛仔裤，现在自信多了',likes:'356'},{user:'@用户_F',text:'收藏≠练了，今天开始不找借口，姐妹们互相监督！',likes:'289'}]},
+        {title:'打工狗带饭｜一周三明治减脂午餐合集，便宜又掉秤',description:'便利店15元的三明治，不如自己花5分钟做。高蛋白高纤维，每天不重样。',views:'221000',likes:'14000',comments:'718',contentSummary:'打工人一周减脂三明治午餐合集',topComments:[{user:'@用户_G',text:'照着吃了一周，轻了3.4斤！关键是不饿，同事都问我要食谱',likes:'534'},{user:'@用户_H',text:'这个牛肉口蘑的组合绝了，微波炉热完整个办公室都是香味',likes:'401'},{user:'@用户_I',text:'省时省钱还能瘦，打工人的神！求博主出个意面版本',likes:'327'}]},
+        {title:'跟风跳绳30天，我的变化吓自己一跳（附避坑指南）',description:'无绳跳绳真的不是智商税！30天腰围-6cm、腿围-3cm，中间差点膝盖疼的教训全分享了。',views:'196000',likes:'13000',comments:'462',contentSummary:'跟风跳绳30天身材变化与避坑',topComments:[{user:'@用户_J',text:'膝盖预警真的太重要了！之前我就是直接猛跳，结果歇了两周',likes:'445'},{user:'@用户_K',text:'先马住，刚买了无绳跳绳，希望自己不是三分钟热度',likes:'312'},{user:'@用户_L',text:'对比图太励志了，肚子平了很多，马上起来跳！',likes:'275'}]},
+        {title:'暴汗后必做！8分钟拉伸，第二天不酸不痛+线条更美',description:'很多姐妹运动完不拉伸，腿反而越来越粗。这组全身拉伸针对肌肉线条。',views:'178000',likes:'11000',comments:'397',contentSummary:'暴汗后8分钟拉伸，告别酸痛肌肉腿',topComments:[{user:'@用户_M',text:'练完果然不酸痛了！重点是做完感觉人更挺拔、线条变好看了',likes:'376'},{user:'@用户_N',text:'原来我一直不拉伸是错的，难怪小腿越来越硬',likes:'301'},{user:'@用户_O',text:'这声音好温柔听着好放松，像在做SPA，已收藏',likes:'258'}]}
+      ]
+    }
+  },
+  {
+    id: 'guan',
+    emoji: '🍳',
+    name: '罐头的日常小铺',
+    tag: '美食生活',
+    shortDesc: '2.7万粉 · 美食探店手作博主',
+    account: {
+      accountName: '罐头的日常小铺',
+      followers: '27000',
+      bio: '贪吃贪玩，也想和你分享七七八八。探店｜手作料理｜生活碎片｜不定期碎碎念。欢迎来看一个普通人的热闹日常～',
+      totalLikes: '392000',
+      totalFavorites: '61000',
+      category: '美食生活',
+      audience: '20-30岁年轻人，喜欢美食和生活分享',
+      strengths: '擅长美食制作和探店内容，创意好，有生活气息',
+      videos: [
+        {title:'裸辞回小城的第30天，我把10㎡小屋改成了治愈系厨房',description:'停更了半个月，去做了件一直想做的事。关于勇气和从头再来。',views:'228000',likes:'11000',comments:'782',contentSummary:'裸辞回小城改造厨房，纯日常vlog',topComments:[{user:'@糖分缺失',text:'还是最馋你以前做的漏奶华😭',likes:'689'},{user:'@露露今天吃啥',text:'改造完的台面真的好治愈啊',likes:'512'},{user:'@深潜用户053',text:'关注你是为了学做饭，结果最近全是些丧了吧唧的东西，取关了。',likes:'295'}]},
+        {title:'一周七天不重样｜减脂期早餐灵感合集，又快又香！',description:'学生党/宿舍党也能做！不开火、不刷碗，从周一到周日给你安排得明明白白。',views:'194000',likes:'9600',comments:'503',contentSummary:'一周不重样懒人减脂早餐合集',topComments:[{user:'@努力吃瘦的小赵',text:'周三的燕麦杯和周六的折叠饭团已经连吃三天',likes:'611'},{user:'@小甜柠',text:'博主菜谱非常实用好吃，请多发谢谢！！！',likes:'487'},{user:'@减脂钉子户',text:'每一个都没超过400大卡，博主是真的懂减脂人',likes:'354'}]},
+        {title:'沉浸式拆快递｜拼夕夕9块9破烂儿开箱，笑到打嗝',description:'纯自费无广！花了80块买了8件奇奇怪怪的东西，踩雷率80%但过程欢乐。',views:'176000',likes:'7900',comments:'594',contentSummary:'拼夕夕奇葩小物开箱，有一款是糖',topComments:[{user:'@蒜香西瓜',text:'pdd总是能给我们奇怪的惊喜哈哈哈',likes:'712'},{user:'@只想躺平版',text:'丑青蛙捏捏乐把我鼻涕泡笑出来了，链接求一个',likes:'504'},{user:'@可乐不加冰',text:'捏捏乐我们一代人的回忆啊',likes:'331'}]},
+        {title:'空气炸锅是懒人亲妈！5道新手必炸硬菜，零厨艺逆袭',description:'家里有空气炸锅的一定要收藏！蒜香排骨、脆皮豆腐、孜然鸡胸肉…',views:'165000',likes:'12000',comments:'489',contentSummary:'空气炸锅5道硬菜，厨房小白救星',topComments:[{user:'@今天不做饭',text:'脆皮豆腐一次成功！男朋友差点把盘子啃了',likes:'743'},{user:'@爱吃又怕胖',text:'炸锅刚买就刷到，幸运值拉满',likes:'519'},{user:'@嚯一口奶茶',text:'请焊死在美食区！',likes:'406'}]},
+        {title:'南京三天两夜纯吃攻略，照着这篇吃撑到扶墙',description:'无网红店！全是本地朋友带着钻巷子吃出来的神级小店。鸭血粉丝、皮肚面、锅贴…',views:'159000',likes:'8500',comments:'427',contentSummary:'南京本地人带路纯吃三天两夜',topComments:[{user:'@南京小杆子',text:'在这生活二十年，看你推的这几家就知道是懂吃的，不是广',likes:'598'},{user:'@爱旅行的麦子',text:'南京本地人表示都没吃过，马了马了',likes:'472'},{user:'@吃不胖的圆圆',text:'端午直接抄作业，博主继续深挖这种美食路线吧',likes:'388'}]}
+      ]
+    }
+  },
+  {
+    id: 'laoxu',
+    emoji: '🚗',
+    name: '老徐的买车实话',
+    tag: '汽车评测',
+    shortDesc: '2.6万粉 · 说真话的汽车博主',
+    account: {
+      accountName: '老徐的买车实话',
+      followers: '26000',
+      bio: '前4S店销售经理，只说真话的野生评车人。帮你避坑，把每分钱花在刀刃上。真实用车、买车问题尽管问，私信有空必回。',
+      totalLikes: '128000',
+      totalFavorites: '93000',
+      category: '汽车评测',
+      audience: '25-40岁男性，有购车需求的消费者',
+      strengths: '前4S店销售经理，行业经验丰富，敢说真话',
+      videos: [
+        {title:'千万别急着买比亚迪秦PLUS！真实车主一万公里后，这些话我必须说',description:'秦PLUS DM-i开了半年，优点一箩筐，但缺点也扎实让人上头。不吹不黑。',views:'285000',likes:'12000',comments:'980',contentSummary:'秦PLUS优缺点深度剖析',topComments:[{user:'@车主A',text:'作为秦车主，你说的每一点我都中了，尤其是底盘和噪音，真实！',likes:'536'},{user:'@用户B',text:'终于有人说大实话了，不像那些充值车评人。',likes:'412'},{user:'@用户C',text:'我正打算买，看完犹豫了，博主这期太及时！',likes:'378'}]},
+        {title:'朗逸新锐降到6万多？我去4S店探了底，这个价格有猫腻！',description:'大众朗逸新锐最近价格杀疯了，我直接跑店里问清楚，所谓"6万多"里全是附加条件。',views:'198000',likes:'8600',comments:'720',contentSummary:'揭露朗逸低价陷阱',topComments:[{user:'@用户D',text:'我去问也是强制贷款加装饰，博主一点没夸张！',likes:'489'},{user:'@用户E',text:'大实话，现在销售那张嘴太能忽悠，感谢硬核提醒。',likes:'321'},{user:'@用户F',text:'本来想全款，结果销售脸直接黑了，哈哈哈果然。',likes:'298'}]},
+        {title:'25万买Model Y还是极氪001？双车主深度对比，差距太明显',description:'特斯拉Model Y和极氪001都开了一万公里，聊到底家用怎么选。不站队、不端水。',views:'162000',likes:'7200',comments:'650',contentSummary:'Model Y vs 极氪001对比',topComments:[{user:'@用户G',text:'讲真，极氪底盘舒适完胜，但车机细节还是特斯拉流畅。',likes:'601'},{user:'@用户H',text:'你是我见过最公平的对比，关注了，以后就这么说车。',likes:'455'},{user:'@用户I',text:'刚定了001 We版，看完视频更坚定，感谢老徐。',likes:'390'}]},
+        {title:'二手奔驰C级能买吗？修车花了2万后，我劝你冷静',description:'哥们儿的二手奔驰C200L，买时美滋滋，修车账单直接干出两万。',views:'127000',likes:'5900',comments:'480',contentSummary:'二手奔驰C修车成本警告',topComments:[{user:'@用户J',text:'本来心水二手3系，看完怕了，豪华后驱普通人养起来是真肉疼。',likes:'367'},{user:'@用户K',text:'修两万算少的，我那老款E级修了四万多，已经卖车止损。',likes:'302'},{user:'@用户L',text:'博主这是用生命在劝退，必须三连致敬！',likes:'278'}]},
+        {title:'试驾完理想L6，我决定退订了。这三点让我无法接受',description:'理想L6火到发烫，我也小定了一台。深度试驾后发现几个硬伤，对家庭用户尤其不友好。',views:'95000',likes:'4800',comments:'390',contentSummary:'理想L6三大缺点全解析',topComments:[{user:'@用户M',text:'没仪表盘我忍了，音响是真的拉胯，老徐说到痛处。',likes:'410'},{user:'@用户N',text:'我跟你一样，看完实车默默退订，空间没想象中那么大。',likes:'353'},{user:'@用户O',text:'说得实在没废话，关注了，希望多出这种实在内容。',likes:'289'}]}
+      ]
+    }
+  }
+];
+
+// ===== 页面状态 =====
+let lastDiagnosisResult = null;
+let lastDiagnosisPayload = null;
+
+// ===== 展示入口 =====
+function showAuthFlow() {
+  hideAll(['authFlow','presetBloggers','loading','resultArea','mockAuth']);
+  document.getElementById('entryCards').classList.add('hidden');
+  document.getElementById('authFlow').classList.remove('hidden');
+}
+function showMockAuth() {
+  document.getElementById('authFlow').classList.add('hidden');
+  document.getElementById('mockAuth').classList.remove('hidden');
+}
+function showPresetBloggers() {
+  hideAll(['authFlow','presetBloggers','loading','resultArea','mockAuth']);
+  document.getElementById('entryCards').classList.add('hidden');
+  document.getElementById('presetBloggers').classList.remove('hidden');
+  renderBloggerCards();
+}
+function backToEntries() {
+  hideAll(['authFlow','presetBloggers','loading','resultArea','mockAuth']);
+  document.getElementById('entryCards').classList.remove('hidden');
+}
+function backToPreset() {
+  document.getElementById('resultArea').classList.add('hidden');
+  document.getElementById('presetBloggers').classList.remove('hidden');
+}
+function hideAll(ids) {
+  ids.forEach(id => document.getElementById(id)?.classList.add('hidden'));
+}
+function resetView() {
+  hideAll(['resultArea']);
+  backToEntries();
+}
+
+// ===== 渲染博主卡片 =====
+function renderBloggerCards() {
+  const container = document.getElementById('bloggerCards');
+  container.innerHTML = BLOGGERS.map(b => `
+    <div onclick="diagnoseBlogger('${b.id}')" class="card-hover bg-white rounded-2xl p-5 border border-gray-100 shadow-sm cursor-pointer text-center">
+      <div class="text-4xl mb-3">${b.emoji}</div>
+      <h4 class="font-bold text-gray-900 mb-1">@${b.name}</h4>
+      <span class="inline-block bg-gray-100 text-gray-600 text-xs px-2 py-0.5 rounded-full mb-2">${b.tag}</span>
+      <p class="text-xs text-gray-500">${b.shortDesc}</p>
+    </div>
+  `).join('');
+}
+
+// ===== 执行诊断 =====
+async function diagnoseBlogger(id) {
+  const blogger = BLOGGERS.find(b => b.id === id);
+  if (!blogger) return;
+  document.getElementById('presetBloggers').classList.add('hidden');
+  document.getElementById('loading').classList.remove('hidden');
+  document.getElementById('loadingText').textContent = `AI正在分析「${blogger.name}」的账号...`;
+  window.scrollTo({top:0,behavior:'smooth'});
+  const payload = blogger.account;
+  lastDiagnosisPayload = payload;
+  try {
+    const resp = await fetch('/api/diagnose', {
+      method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)
+    });
+    const result = await resp.json();
+    document.getElementById('loading').classList.add('hidden');
+    lastDiagnosisResult = result;
+    // 保存诊断结果到localStorage用于数据联动
+    saveDiagnosisData(result, payload);
+    showResult(result, blogger);
+  } catch(e) {
+    document.getElementById('loading').classList.add('hidden');
+    console.error('诊断请求失败:', e);
+    showToast('❌ 请求失败: ' + (e.message || e));
+  }
+}
+
+// ===== 保存诊断数据到localStorage（用于模块间联动）=====
+function saveDiagnosisData(result, payload) {
+  const linkData = {
+    diagnosis: result,
+    account: payload
+  };
+  localStorage.setItem('koc_link_data', JSON.stringify(linkData));
+}
+
+// ===== 显示结果 =====
+function showResult(r, blogger) {
+  document.getElementById('resultArea').classList.remove('hidden');
+  document.getElementById('resultRaw').classList.remove('hidden');
+  document.getElementById('rawData').textContent = JSON.stringify(r, null, 2);
+  document.getElementById('resultBloggerName').textContent = `@${blogger.name}`;
+
+  if(r.error) {
+    document.getElementById('resultSummaryText').textContent='⚠️ 诊断出错';
+    document.getElementById('scoreCircle').innerHTML='?';
+    return;
+  }
+  const score = r['定位评分']||0;
+  const angle = (score/100)*360;
+  document.getElementById('scoreCircle').style.background = `conic-gradient(#07C160 ${angle}deg, #e5e7eb ${angle}deg)`;
+  document.getElementById('scoreCircle').textContent = score;
+
+  document.getElementById('resultSummaryText').textContent = r['内容定位总结']||'';
+
+  // 人设标签
+  if(r['人设标签']&&r['人设标签'].length) {
+    document.getElementById('resultPersona').classList.remove('hidden');
+    document.getElementById('tagContainer').innerHTML =
+      r['人设标签'].map(t => `<span class="px-4 py-1.5 bg-gradient-to-r from-green-50 to-emerald-50 text-primary-700 rounded-full text-sm font-medium border border-primary-200">${t}</span>`).join('');
+  }
+  // 优势和不足
+  document.getElementById('resultDetails').classList.remove('hidden');
+  document.getElementById('strengthsList').innerHTML = (r['优势分析']||[]).map(s=>`<li class="flex items-start gap-1.5"><span class="mt-0.5">•</span>${s}</li>`).join('');
+  document.getElementById('weaknessesList').innerHTML = (r['不足分析']||[]).map(w=>`<li class="flex items-start gap-1.5"><span class="mt-0.5">•</span>${w}</li>`).join('');
+  // 深度分析
+  document.getElementById('resultDeep').classList.remove('hidden');
+  document.getElementById('videoAnalysis').textContent = r['视频表现分析']||'暂无分析';
+  document.getElementById('commentInsight').textContent = r['评论区洞察']||'暂无分析';
+  document.getElementById('diffDirection').textContent = r['差异化方向']||'暂无建议';
+  document.getElementById('coreSuggestion').textContent = r['核心建议']||'';
+  document.getElementById('suggestedPositioning').textContent = r['建议定位']||'';
+  // 操作按钮 - 数据联动
+  document.getElementById('resultActions').classList.remove('hidden');
+  const btn = document.getElementById('btnGoIdeas');
+  btn.onclick = function() { window.location.href = '/ideas'; };
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function showToast(msg) {
+  const t=document.createElement('div'); t.className='toast'; t.textContent=msg;
+  document.body.appendChild(t); setTimeout(()=>t.remove(),2500);
+}
+</script>
+</body>
+</html>

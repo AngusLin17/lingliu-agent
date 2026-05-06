@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>选题内容生成 - 灵流·视频号创作者Agent</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<script>tailwind.config={theme:{extend:{colors:{primary:{50:'#E8F8EE',100:'#C4F0D0',200:'#9DE8B2',300:'#52DD7E',400:'#2BD065',500:'#07C160',600:'#06AD56',700:'#059B4C',800:'#048942',900:'#037738'}}}}}</script>
+</head>
+<body class="bg-gray-50 min-h-screen">
+<nav class="bg-white shadow-sm border-b border-gray-100 sticky top-0 z-30">
+<div class="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between">
+<a href="/" class="flex items-center gap-2"><img src="/static/logo-icon.png" alt="灵流" class="h-10 md:h-12 w-auto"><span class="text-2xl md:text-3xl font-bold bg-gradient-to-r from-green-500 to-emerald-400 bg-clip-text text-transparent">灵流·视频号创作者Agent</span></a>
+<div class="flex items-center gap-4 text-sm">
+<a href="/" class="text-gray-500 hover:text-primary-600 transition">首页</a><a href="/strategy" class="text-gray-500 hover:text-primary-600 transition">策略</a><a href="/operation" class="text-gray-500 hover:text-primary-600 transition">运营</a><a href="/analysis" class="text-gray-500 hover:text-primary-600 transition">分析</a><span class="text-gray-300">|</span><span class="text-primary-600 font-medium">选题生成</span>
+</div>
+</div>
+</nav>
+
+<div class="max-w-4xl mx-auto px-4 py-8">
+<div class="mb-6">
+<h1 class="text-3xl font-bold text-gray-900">选题内容生成</h1>
+<p class="text-gray-500 mt-1">AI基于诊断结果自动生成为你推荐高潜力选题</p>
+</div>
+
+<!-- 已关联诊断结果提醒 -->
+<div id="linkBanner" class="hidden bg-green-50 border border-green-200 rounded-xl p-4 mb-6 flex items-center justify-between">
+<div class="flex items-center gap-3">
+<span class="text-green-600 text-lg">✅</span>
+<div>
+<p class="text-sm font-medium text-green-800">已关联诊断结果</p>
+<p id="linkAccountName" class="text-xs text-green-600">账号：—</p>
+</div>
+</div>
+<button onclick="clearLink()" class="text-xs text-gray-500 hover:text-gray-700 underline">解除关联</button>
+</div>
+
+<!-- ===== 热门话题参考 ===== -->
+<div class="bg-white rounded-2xl border border-gray-100 shadow-sm mb-6 overflow-hidden">
+  <div onclick="toggleHotTopics()" class="p-4 flex items-center justify-between cursor-pointer hover:bg-gray-50 transition">
+    <div class="flex items-center gap-3">
+      <span class="text-lg">🔥</span>
+      <div>
+        <p class="text-sm font-bold text-gray-900">视频号官方热门话题参考</p>
+        <p class="text-xs text-gray-500">截止 2026-05-05 · 点击展开查看</p>
+      </div>
+    </div>
+    <span id="hotToggleIcon" class="text-gray-400 text-lg">▼</span>
+  </div>
+  <div id="hotTopicsList" class="hidden border-t border-gray-100 p-4 max-h-64 overflow-y-auto">
+    <p class="text-xs text-gray-400 mb-3">以下为视频号官方热门话题及参与人数，AI会据此判断是否适配你的定位</p>
+    <div id="hotTopicsContainer" class="grid grid-cols-2 md:grid-cols-3 gap-2">
+      <div class="col-span-full text-center py-4 text-gray-400 text-sm"><div class="inline-block w-5 h-5 border-2 border-gray-300 border-t-gray-600 rounded-full animate-spin mr-2"></div>加载中...</div>
+    </div>
+  </div>
+</div>
+
+<!-- 表单（已自动填充，用户可微调） -->
+<div class="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm mb-8">
+<h2 class="text-lg font-bold text-gray-900 mb-5">📝 确认参数（已自动填充，可修改）</h2>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+<div>
+<label class="block text-sm font-medium text-gray-700 mb-1">内容定位</label>
+<input id="positioning" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 outline-none" placeholder="自动从诊断结果获取">
+</div>
+<div>
+<label class="block text-sm font-medium text-gray-700 mb-1">内容领域</label>
+<input id="category" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 outline-none">
+</div>
+<div>
+<label class="block text-sm font-medium text-gray-700 mb-1">目标受众</label>
+<input id="audience" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 outline-none">
+</div>
+<div>
+<label class="block text-sm font-medium text-gray-700 mb-1">人设标签</label>
+<input id="tags" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 outline-none">
+</div>
+<div class="md:col-span-2">
+<label class="block text-sm font-medium text-gray-700 mb-1">历史视频表现（已自动分析）</label>
+<textarea id="videoPerformance" rows="2" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 outline-none resize-none"></textarea>
+</div>
+<div>
+<label class="block text-sm font-medium text-gray-700 mb-1">生成数量</label>
+<select id="count" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 outline-none">
+<option value="3">3个选题</option><option value="5" selected>5个选题</option><option value="8">8个选题</option>
+</select>
+</div>
+</div>
+<div class="flex justify-end mt-5">
+<button onclick="generateIdeas()" class="bg-primary-500 text-white px-8 py-2.5 rounded-full font-medium hover:bg-primary-600 transition shadow-sm">💡 生成选题</button>
+</div>
+</div>
+
+<!-- 加载 -->
+<div id="loading" class="hidden text-center py-16">
+<div class="w-16 h-16 border-4 border-green-200 border-t-green-500 rounded-full animate-spin mx-auto mb-6"></div>
+<p class="text-lg font-medium text-gray-700">AI正在生成选题...</p>
+</div>
+
+<!-- 结果 -->
+<div id="results" class="hidden">
+<div class="flex items-center justify-between mb-4">
+<h2 class="text-lg font-bold text-gray-900">🎯 推荐选题</h2>
+<button onclick="regenerate()" class="text-sm text-primary-600 hover:text-primary-700 font-medium">🔄 重新生成</button>
+</div>
+<div id="ideasContainer" class="space-y-4"></div>
+</div>
+</div>
+
+<script>
+// ===== 页面加载时从localStorage读取诊断数据 =====
+(function(){
+  try {
+    const stored = localStorage.getItem('koc_link_data');
+    if(stored) {
+      const data = JSON.parse(stored);
+      const r = data.diagnosis;
+      const a = data.account;
+      if(r && a) {
+        document.getElementById('linkBanner').classList.remove('hidden');
+        document.getElementById('linkAccountName').textContent = `账号：@${a.accountName || ''}`;
+        document.getElementById('positioning').value = r['建议定位'] || '';
+        document.getElementById('category').value = a.category || '';
+        document.getElementById('audience').value = r['目标受众建议'] || a.audience || '';
+        const tags = (r['人设标签']||[]).join('、');
+        document.getElementById('tags').value = tags;
+        document.getElementById('videoPerformance').value = r['视频表现分析'] || '';
+      }
+    }
+  } catch(e) {}
+})();
+
+function clearLink() {
+  localStorage.removeItem('koc_link_data');
+  document.getElementById('linkBanner').classList.add('hidden');
+  document.getElementById('positioning').value='';
+  document.getElementById('category').value='';
+  document.getElementById('audience').value='';
+  document.getElementById('tags').value='';
+  document.getElementById('videoPerformance').value='';
+  showToast('已解除诊断关联');
+}
+
+// ===== 热门话题 =====
+function toggleHotTopics() {
+  const list = document.getElementById('hotTopicsList');
+  const icon = document.getElementById('hotToggleIcon');
+  const isHidden = list.classList.contains('hidden');
+  list.classList.toggle('hidden');
+  icon.textContent = isHidden ? '▲' : '▼';
+  if(isHidden && !list.dataset.loaded) {
+    list.dataset.loaded = 'true';
+    fetch('/api/hot-topics')
+      .then(r=>r.json())
+      .then(data=>{
+        const c = document.getElementById('hotTopicsContainer');
+        if(data.topics && data.topics.length) {
+          c.innerHTML = data.topics.map(t =>
+            `<div class="bg-gray-50 rounded-lg p-2.5 text-sm">
+              <span class="font-medium text-gray-800">${escapeHtml(t.name)}</span>
+              <span class="text-xs text-gray-400 ml-1">${t.count}</span>
+            </div>`
+          ).join('');
+        } else {
+          c.innerHTML = '<div class="col-span-full text-center py-4 text-gray-400 text-sm">暂无热门话题数据</div>';
+        }
+      })
+      .catch(()=>{
+        document.getElementById('hotTopicsContainer').innerHTML =
+          '<div class="col-span-full text-center py-4 text-red-400 text-sm">加载失败</div>';
+      });
+  }
+}
+
+async function generateIdeas() {
+  const payload = {
+    positioning: document.getElementById('positioning').value.trim(),
+    category: document.getElementById('category').value.trim(),
+    audience: document.getElementById('audience').value.trim(),
+    tags: document.getElementById('tags').value.trim(),
+    videoPerformance: document.getElementById('videoPerformance').value.trim(),
+    count: parseInt(document.getElementById('count').value)
+  };
+  if(!payload.positioning||!payload.category) { showToast('⚠️ 请填写内容定位和领域'); return; }
+  document.getElementById('loading').classList.remove('hidden');
+  document.getElementById('results').classList.add('hidden');
+  window.scrollTo({top:0,behavior:'smooth'});
+  try {
+    const resp = await fetch('/api/ideas', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)});
+    const result = await resp.json();
+    document.getElementById('loading').classList.add('hidden');
+    renderIdeas(result);
+  } catch(e) {
+    document.getElementById('loading').classList.add('hidden');
+    console.error('选题生成错误:', e);
+    showToast('❌ 请求失败: ' + (e.message || e));
+  }
+}
+
+function escapeHtml(s) {
+  return (s||'').replace(/`/g,'\\`').replace(/\${/g,'\\${').replace(/'/g,"\\'");
+}
+
+function renderIdeas(r) {
+  const container = document.getElementById('ideasContainer');
+  container.innerHTML = '';
+  const ideas = r['选题列表']||[];
+
+  // 热门话题匹配信息（优先展示）
+  const hotMatch = r['热门话题匹配'] || '';
+  if(hotMatch) {
+    const matchDiv = document.createElement('div');
+    const isMatch = hotMatch.includes('暂无适配');
+    matchDiv.className = isMatch
+      ? 'bg-amber-50 border border-amber-200 rounded-2xl p-4 mb-4 flex items-start gap-3'
+      : 'bg-green-50 border border-green-200 rounded-2xl p-4 mb-4 flex items-start gap-3';
+    matchDiv.innerHTML = `
+      <span class="text-lg flex-shrink-0 mt-0.5">${isMatch ? 'ℹ️' : '🔥'}</span>
+      <div>
+        <p class="text-sm font-medium ${isMatch ? 'text-amber-800' : 'text-green-800'}">热门话题匹配结果</p>
+        <p class="text-xs ${isMatch ? 'text-amber-600' : 'text-green-600'} mt-1">${escapeHtml(hotMatch)}</p>
+      </div>`;
+    container.appendChild(matchDiv);
+  }
+
+  if(!ideas.length) {
+    container.innerHTML += '<div class="text-center py-10 text-gray-500">暂无选题建议，请调整参数后重试</div>';
+    document.getElementById('results').classList.remove('hidden');
+    return;
+  }
+  try {
+    ideas.forEach((idea, idx) => {
+      const card = document.createElement('div');
+      card.className = 'bg-white rounded-2xl p-5 border border-gray-100 shadow-sm card-hover';
+      const pc = {'爆款':'bg-red-100 text-red-700','热门':'bg-orange-100 text-orange-700','普通':'bg-gray-100 text-gray-600'};
+      const dc = {'简单':'text-green-600','中等':'text-yellow-600','困难':'text-red-600'};
+      const potColor = pc[idea['流量潜力']]||'bg-blue-100 text-blue-700';
+      const diffColor = dc[idea['制作难度']]||'text-gray-600';
+      const title = escapeHtml(idea['标题']||'');
+      const reason = escapeHtml(idea['推荐理由']||'');
+      const outline = escapeHtml(idea['内容大纲']||'');
+      const hook = escapeHtml(idea['开头钩子']||'');
+      const tags = (idea['推荐标签']||[]).map(t=>`<span class="text-xs text-primary-600 bg-primary-50 px-2 py-0.5 rounded">${escapeHtml(t)}</span>`).join('');
+      const tagsStr = JSON.stringify(idea['推荐标签']||[]);
+      
+      card.innerHTML = `
+      <div class="flex items-start justify-between mb-3">
+        <div>
+          <span class="inline-block bg-primary-100 text-primary-700 text-xs font-bold px-2 py-0.5 rounded mb-2">选题 ${idx+1}</span>
+          <h3 class="text-lg font-bold text-gray-900">${title}</h3>
+        </div>
+        <div class="flex gap-2"><span class="px-2.5 py-1 rounded-full text-xs font-medium ${potColor}">${idea['流量潜力']||''}</span><span class="text-xs font-medium ${diffColor} self-center">${idea['制作难度']||''}</span></div>
+      </div>
+      <p class="text-sm text-gray-500 mb-3">📌 ${reason}</p>
+      ${idea['关联热门话题']&&idea['关联热门话题']!=='无'?`<div class="flex items-center gap-1.5 mb-3"><span class="inline-block bg-red-50 text-red-600 text-xs px-2 py-0.5 rounded-full border border-red-200">🔥 关联热门：${escapeHtml(idea['关联热门话题'])}</span></div>`:''}
+      ${outline?`<div class="bg-gray-50 rounded-xl p-3 mb-3"><p class="text-xs font-medium text-gray-700 mb-1">📄 内容大纲</p><pre class="text-sm text-gray-600 whitespace-pre-wrap">${outline}</pre></div>`:''}
+      ${hook?`<div class="bg-amber-50 rounded-xl p-3 mb-3"><p class="text-xs font-medium text-amber-700 mb-1">🎣 推荐开头钩子</p><p class="text-sm text-amber-800">${hook}</p></div>`:''}
+      <div class="flex items-center justify-between">
+        <div class="flex gap-1.5 flex-wrap">${tags}</div>
+        <span class="text-xs text-gray-400">${escapeHtml(idea['预估效果']||'')}</span>
+      </div>
+      <div class="mt-3 pt-3 border-t border-gray-100 flex justify-end">
+        <button onclick="sendToStrategy(${idx},'${escapeJs(title)}','${escapeJs(tagsStr)}')" class="bg-emerald-500 text-white px-4 py-1.5 rounded-full text-xs font-medium hover:bg-emerald-600 transition shadow-sm">
+          🎯 选择此题，优化发布策略
+        </button>
+      </div>`;
+      container.appendChild(card);
+    });
+  } catch(e) {
+    console.error('渲染选题卡片时出错:', e, r);
+    container.innerHTML = '<div class="text-center py-10 text-red-500">渲染出错: ' + escapeHtml(e.message) + '</div>';
+  }
+  document.getElementById('results').classList.remove('hidden');
+  window.scrollTo({top:document.getElementById('results').offsetTop-80,behavior:'smooth'});
+}
+
+function escapeJs(s) {
+  return (s||'').replace(/'/g,"\\'").replace(/"/g,'&quot;');
+}
+
+let selectedIdea = null;
+
+function sendToStrategy(idx, title, tagsStr) {
+  // 解析标签字符串
+  let tags = [];
+  try { tags = JSON.parse(tagsStr); } catch(e) { tags = [tagsStr]; }
+  
+  selectedIdea = {
+    title: title,
+    tags: tags
+  };
+  // 保存到localStorage
+  try {
+    const linkData = JSON.parse(localStorage.getItem('koc_link_data')||'{}');
+    linkData.selectedIdea = selectedIdea;
+    localStorage.setItem('koc_link_data', JSON.stringify(linkData));
+  } catch(e) {}
+  // 跳转到策略页
+  window.location.href = '/strategy';
+}
+
+function regenerate() { generateIdeas(); }
+
+function showToast(msg) {
+  const t=document.createElement('div'); t.className='toast'; t.textContent=msg;
+  document.body.appendChild(t); setTimeout(()=>t.remove(),2500);
+}
+</script>
+</body>
+</html>
